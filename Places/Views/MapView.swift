@@ -6,13 +6,53 @@
 //
 
 import SwiftUI
+import MapKit
 
 struct MapView: View {
-    var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+    
+    let location: Place
+    let places: [Place]
+    
+    @State private var region: MKCoordinateRegion
+    @State private var mapType: MKMapType = .standard
+    @Environment(\.presentationMode)private var presentationMode
+    
+    init(location: Place, places: [Place]) {
+        self.location = location
+        self.places = places
+        _region = State(initialValue: location.region)
+    }
+    var body: some View{
+        ZStack{
+            
+            MapViewUI(location: location,places: places, mapViewType: mapType)
+            VStack{
+                HStack{
+                    Button {
+                        presentationMode.wrappedValue.dismiss()
+                    } label :{
+                        Image(systemName: "xmark.circle.fill")
+                            .imageScale(.large)
+                    }
+                    Spacer()
+                }
+                .padding()
+                Spacer()
+                Picker("", selection: $mapType){
+                    Text("Standard").tag(MKMapType.standard)
+                    Text("Hybrid").tag(MKMapType.hybrid)
+                    Text("Satellite").tag(MKMapType.satellite)
+                }
+                .pickerStyle(SegmentedPickerStyle())
+                .offset(y: -28)
+            }
+        }
+        .edgesIgnoringSafeArea(.all)
+        .navigationBarHidden(true)
     }
 }
 
 #Preview {
-    MapView()
+    MapView(location: MapDirectory().places[0], places:MapDirectory().places)
 }
+
